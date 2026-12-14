@@ -1,0 +1,30 @@
+message 9 /ping
+callback_query 9 again
+message 9 /stop@net_bot
+bot @net_bot last:-1  200  sent 900
+GET /bot123:NET/getMe -> 200
+POST /bot123:NET/getUpdates -> 502
+   content-type: application/json
+   {"timeout":1}
+POST /bot123:NET/getUpdates -> 200
+   content-type: application/json
+   {"timeout":1}
+POST /bot123:NET/sendMessage -> 429
+   content-type: application/json
+   {"chat_id":9,"text":"pong","reply_markup":{"inline_keyboard":[[{"text":"Again","callback_data":"again"}]]}}
+POST /bot123:NET/sendMessage -> 200
+   content-type: application/json
+   {"chat_id":9,"text":"pong","reply_markup":{"inline_keyboard":[[{"text":"Again","callback_data":"again"}]]}}
+POST /bot123:NET/answerCallbackQuery -> 200
+   content-type: application/json
+   {"callback_query_id":"q1","text":"ok"}
+POST /bot123:NET/editMessageText -> 200
+   content-type: application/json
+   {"chat_id":9,"message_id":900,"text":"pong pong"}
+POST /bot123:NET/getUpdates -> 200
+   content-type: application/json
+   {"timeout":1,"offset":72}
+POST /bot123:NET/getUpdates -> 200
+   content-type: application/json
+   {"offset":73,"limit":1,"timeout":0}
+GET /quit -> 200

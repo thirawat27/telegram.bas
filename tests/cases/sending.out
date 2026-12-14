@@ -1,0 +1,42 @@
+sent id 501 ok-1 
+upload id 510
+raw answer {"ok":true,"result":true}
+error: 0  400  Bad Request: chat not found id=[]
+retried:-1  200  id 511
+no answer: 0 -1  no answer
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendMessage Content-Type: application/json
+   {"chat_id":42,"text":"He said \"hi\" \\ \n\t\u0001ไทย"}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendMessage Content-Type: application/json
+   {"chat_id":"@mychannel","text":"<b>bold</b>","parse_mode":"HTML","reply_markup":{"inline_keyboard":[[{"text":"One","callback_data":"1"},{"text":"Two","callback_data":"2"}],[{"text":"Docs","url":"https://core.telegram.org/bots/api"}]]}}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendMessage Content-Type: application/json
+   {"chat_id":42,"text":"no buttons left","parse_mode":"HTML"}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendMessage Content-Type: application/json
+   {"chat_id":42,"text":"pick a color","reply_markup":{"keyboard":[[{"text":"Red"},{"text":"Green"}],[{"text":"Blue"}]],"resize_keyboard":true}}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendMessage Content-Type: application/json
+   {"chat_id":42,"text":"keys win","reply_markup":{"keyboard":[[{"text":"only keys"}]],"resize_keyboard":true}}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendMessage Content-Type: application/json
+   {"chat_id":42,"text":"keyboard gone","reply_markup":{"remove_keyboard":true}}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendPhoto Content-Type: application/json
+   {"chat_id":42,"photo":"https://example.com/cat.jpg"}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendPhoto Content-Type: application/json
+   {"chat_id":42,"photo":"AgACAgIAAxkBAAIB","caption":"a cat","reply_markup":{"inline_keyboard":[[{"text":"Like","callback_data":"like"}]]}}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendPhoto Content-Type: multipart/form-data; boundary=qbnex-telegram-9-boundary
+   --qbnex-telegram-9-boundary|Content-Disposition: form-data; name="chat_id"||42|--qbnex-telegram-9-boundary|Content-Disposition: form-data; name="caption"||*my* cat|--qbnex-telegram-9-boundary|Content-Disposition: form-data; name="parse_mode"||MarkdownV2|--qbnex-telegram-9-boundary|Content-Disposition: form-data; name="photo"; filename="cat.jpg"|Content-Type: application/octet-stream||JPG<0><255>data|--qbnex-telegram-9-boundary--|
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendDocument Content-Type: multipart/form-data; boundary=qbnex-telegram-9-boundary
+   --qbnex-telegram-9-boundary|Content-Disposition: form-data; name="chat_id"||-100200|--qbnex-telegram-9-boundary|Content-Disposition: form-data; name="document"; filename="cat.jpg"|Content-Type: application/octet-stream||JPG<0><255>data|--qbnex-telegram-9-boundary--|
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendChatAction Content-Type: application/json
+   {"chat_id":42,"action":"typing"}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/setMyCommands Content-Type: application/json
+   {"commands":[{"command":"start","description":"Start the bot"},{"command":"help","description":"What I do"},{"command":"stop","description":"Stop"}]}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/getChat Content-Type: application/json
+   {"chat_id":42}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendMessage Content-Type: application/json
+   {"chat_id":999,"text":"to nowhere"}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendMessage Content-Type: application/json
+   {"chat_id":42,"text":"after a wait"}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendMessage Content-Type: application/json
+   {"chat_id":42,"text":"after a wait"}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/sendMessage Content-Type: application/json
+   {"chat_id":42,"text":"no answer"}
+POST http://127.0.0.1:9/bot123456:TEST-TOKEN/editMessageText Content-Type: application/json
+   {"chat_id":42,"message_id":0,"text":"bad id becomes 0"}

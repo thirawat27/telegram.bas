@@ -1,0 +1,43 @@
+#1 message chat=42 (private) from=42 Tester @ msg=1
+   text=[/start] command=[start] args=[] data=[]
+#2 message chat=42 (private) from=42 Tester @ msg=2
+   text=[/Say@test_bot  hello there ] command=[say] args=[hello there] data=[]
+#3 message chat=42 (private) from=42 Tester @ msg=3
+   text=[/start@other_bot] command=[] args=[] data=[]
+#4 message chat=-1001234567890123 (private) from=-1001234567890123 Tester @ msg=4
+   text=[just words] command=[] args=[] data=[]
+#5 callback_query chat=42 (private) from=7 Ann @ann msg=77
+   text=[] command=[] args=[] data=[yes]
+   a button:-1  0 
+#6 callback_query chat=42 (private) from=7 Ann @ msg=78
+   text=[] command=[] args=[] data=[no]
+   a button: 0 -1 
+#7 edited_message chat=-99 (group) from=8 Bo @ msg=5
+   text=[/help] command=[help] args=[] data=[]
+   help in an edited message
+#8 message chat=8 (private) from=8 Bo @ msg=6
+   text=[cat] command=[] args=[] data=[]
+   photo big
+#9 message chat=8 (private) from=8 Bo @ msg=7
+   text=[] command=[] args=[] data=[]
+   document doc1 a.pdf at 13.75,100.5
+#10 message chat=42 (private) from=42 Tester @ msg=10
+   text=[/stop] command=[stop] args=[] data=[]
+bot name: test_bot  poll again: 0 
+GET /bot123456:TEST-TOKEN/getMe 
+POST /bot123456:TEST-TOKEN/getUpdates Content-Type: application/json
+   {"timeout":25}
+POST /bot123456:TEST-TOKEN/sendMessage Content-Type: application/json
+   {"chat_id":42,"text":"Welcome!"}
+POST /bot123456:TEST-TOKEN/sendMessage Content-Type: application/json
+   {"chat_id":42,"text":"hello there"}
+POST /bot123456:TEST-TOKEN/answerCallbackQuery Content-Type: application/json
+   {"callback_query_id":"cb1","text":"Saved","show_alert":true}
+POST /bot123456:TEST-TOKEN/editMessageText Content-Type: application/json
+   {"chat_id":42,"message_id":77,"text":"Saved."}
+POST /bot123456:TEST-TOKEN/answerCallbackQuery Content-Type: application/json
+   {"callback_query_id":"cb2"}
+POST /bot123456:TEST-TOKEN/deleteMessage Content-Type: application/json
+   {"chat_id":42,"message_id":10}
+POST /bot123456:TEST-TOKEN/getUpdates Content-Type: application/json
+   {"offset":1011,"limit":1,"timeout":0}
