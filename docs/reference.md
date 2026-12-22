@@ -12,14 +12,15 @@ change.
 | `TgApiBase url$` | where the Bot API is; default `https://api.telegram.org`. Requests go to `url$/bot<token>/<method>` |
 | `TgWait seconds` | how long one `getUpdates` may wait for an update (long polling), 0 to 50; default 25 |
 | `TgPoll` | waits for the next update and gives -1; 0 after `TgStop`. In record mode: 0 when no fake update is left |
-| `TgCheck` | -1 when an update is there now, else 0 at once; asks Telegram at most once a second |
+| `TgCheck` | -1 when an update is there now, else 0; asks Telegram at most once a second, and after a failure not before the wait below is over (it does not stop your loop for it) |
 | `TgStop` | `TgPoll` gives 0 after this turn; Telegram is told which updates were handled |
 | `TgBotName` | the bot's username without `@`, from `getMe` (known after the first `TgPoll` or `TgCheck`) |
 
 The first `TgPoll` or `TgCheck` calls `getMe`. A token Telegram refuses (401 or 404) ends the
 program with a message and exit code 1; so does a 409 from `getUpdates` (another copy of the bot
 is polling, or a webhook is set: `TgCall("deleteWebhook", "{}")` removes it). Other failures (no
-network, 5xx, 429) are waited out: 1, 2, 4 ... 30 seconds, or the `retry_after` Telegram gives.
+network, 5xx, 429) are waited out: 1, 2, 4 ... 30 seconds, or the `retry_after` Telegram gives. `TgPoll`
+sleeps for that time; `TgCheck` gives 0 until it is over.
 
 One `getUpdates` answer may hold many updates: they come one per turn, in order. The next
 `getUpdates` gives `offset` = last update + 1, which tells Telegram the earlier ones are done.

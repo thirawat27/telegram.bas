@@ -1,0 +1,4 @@
+TgWait left 99 
+1000 checks did not wait 30 s:-1  last answer 429 
+GET /bot123:NET/getMe -> 429
+GET /quit -> 200

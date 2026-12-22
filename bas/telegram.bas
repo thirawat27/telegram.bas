@@ -35,6 +35,7 @@ CONST tggMaxRec = 512 ' requests kept in record mode
 ' the bot: token, API address, long polling, stop, the bot's own username
 DIM SHARED tggToken AS STRING, tggBase AS STRING, tggWait AS LONG, tggStop AS LONG
 DIM SHARED tggStarted AS LONG, tggUser AS STRING, tggLastCheck AS DOUBLE, tggOffset AS DOUBLE
+DIM SHARED tggPauseFrom AS DOUBLE, tggPause AS DOUBLE ' after a failure: when, and how long to wait
 
 ' the updates of the last getUpdates answer, and the update of this turn
 DIM SHARED tggQN AS LONG, tggQ(1 TO 128) AS STRING
@@ -79,9 +80,9 @@ END SUB
 ' How long one getUpdates call may wait for an update, in seconds (default
 ' 25; 0 asks and comes back at once).
 SUB TgWait (seconds AS LONG)
-    IF seconds < 0 THEN seconds = 0
-    IF seconds > 50 THEN seconds = 50
     tggWait = seconds
+    IF tggWait < 0 THEN tggWait = 0
+    IF tggWait > 50 THEN tggWait = 50
 END SUB
 
 ' Waits for the next update and gives -1 when it is there; 0 once TgStop was
@@ -89,19 +90,22 @@ END SUB
 '   DO WHILE TgPoll ... LOOP
 ' In record mode it gives 0 when no fake update is left.
 FUNCTION TgPoll%
+    DIM w AS DOUBLE
     DO
         IF tgNext THEN TgPoll% = -1: EXIT FUNCTION
         IF tggStop THEN tgConfirm: TgPoll% = 0: EXIT FUNCTION
         IF tggRec THEN
             IF tggFakeUpN = 0 THEN TgPoll% = 0: EXIT FUNCTION
         END IF
+        w = tgPauseLeft
+        IF w > 0 THEN tgSleep w
         tgFetch tggWait
     LOOP
 END FUNCTION
 
 ' Like TgPoll but never waits long: -1 when an update is there now, else 0.
-' It asks Telegram at most once a second. For a program that does something
-' else too:
+' It asks Telegram at most once a second, and after a failure not before its
+' wait is over. For a program that does something else too:
 '   DO
 '       IF TgCheck THEN ... the commands ...
 '       IF ClockPoll THEN ... the jobs ...
@@ -115,6 +119,7 @@ FUNCTION TgCheck%
     IF NOT tggRec AND tggStarted THEN
         IF t >= tggLastCheck AND t - tggLastCheck < 1 THEN EXIT FUNCTION
     END IF
+    IF tgPauseLeft > 0 THEN EXIT FUNCTION
     tggLastCheck = t
     tgFetch 0
     IF tgNext THEN TgCheck% = -1
@@ -550,8 +555,8 @@ SUB tgFetch (waitSeconds AS LONG)
     Json_Free h
 END SUB
 
-' Waits before asking again after a failure: 1 s, 2 s, 4 s ... up to 30 s,
-' or what Telegram said (retry_after).
+' How long to wait before asking again after a failure: 1 s, 2 s, 4 s ... up
+' to 30 s, or what Telegram said (retry_after, or the Retry-After header).
 SUB tgBackoff (pause AS DOUBLE)
     DIM h AS INTEGER, ra AS DOUBLE
     IF pause = 0 THEN pause = 1 ELSE pause = pause * 2
@@ -559,8 +564,19 @@ SUB tgBackoff (pause AS DOUBLE)
     ra = 0
     h = Json_Parse(tggAnswer)
     IF h THEN ra = Json_Num(h, "parameters.retry_after"): Json_Free h
-    IF ra > 0 THEN tgSleep ra ELSE tgSleep pause
+    IF ra <= 0 AND tggStatus = 429 AND NOT tggRec THEN ra = VAL(Http_Header("retry-after"))
+    IF ra > 0 THEN tggPause = ra ELSE tggPause = pause
+    tggPauseFrom = TIMER(.001)
 END SUB
+
+' The seconds of that wait that are left (0 in record mode).
+FUNCTION tgPauseLeft#
+    DIM t AS DOUBLE
+    tgPauseLeft# = 0
+    IF tggRec OR tggPause = 0 THEN EXIT FUNCTION
+    t = TIMER(.001) - tggPauseFrom
+    IF t >= 0 AND t < tggPause THEN tgPauseLeft# = tggPause - t ELSE tggPause = 0
+END FUNCTION
 
 ' Tells Telegram the updates up to the last one handled are done.
 SUB tgConfirm
@@ -675,7 +691,8 @@ FUNCTION tgApi$ (method AS STRING, body AS STRING, OPTIONAL timeoutMs AS LONG = 
         ELSE
             tgCallRaw method, body, "Content-Type: application/json", timeoutMs
         END IF
-        IF tggStatus <> 429 OR method = "getUpdates" THEN EXIT DO
+        ' tgFetch has a wait of its own for these, which does not stop TgCheck
+        IF tggStatus <> 429 OR method = "getUpdates" OR (method = "getMe" AND NOT tggStarted) THEN EXIT DO
         tries = tries + 1
         IF tries > 3 THEN EXIT DO
         ra = 1
