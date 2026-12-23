@@ -1,12 +1,12 @@
 [package]
 name = "telegram"
-version = "0.1.0"
+version = "0.1.1"
 description = "Telegram bots as plain BASIC statements: commands, replies, photos, files, inline buttons and keyboards, button presses, edits and deletes, on the Bot API with long polling and a record mode for tests"
 license = "MIT"
 repository = "https://github.com/thirawat27/telegram.bas"
 homepage = "https://github.com/thirawat27/telegram.bas"
 keywords = ["telegram", "bot", "chatbot", "messaging", "api"]
-qbnex = ">=2.3.2"
+qbnex = ">=2.6.2"
 abi = 1
 
 [modules]

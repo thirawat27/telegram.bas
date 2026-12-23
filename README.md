@@ -44,6 +44,24 @@ Talk to [@BotFather](https://t.me/BotFather) in Telegram, send `/newbot`, and ke
 gives (`123456789:AA...`) out of your source: put it in an environment variable and read it with
 `Sys_Env`, as above.
 
+## Showcase
+
+What [`offline`](examples/offline.bas) prints. It needs no token: record mode makes up the messages and shows
+what the bot would send.
+
+```text
+> /start
+> /roll
+> Hello there
+
+What the bot sent:
+GET getMe
+POST getUpdates {"timeout":25}
+POST sendMessage {"chat_id":1001,"text":"Hello, Tester!","reply_markup":{"inline_keyboard":[[{"text":"Roll a die","callback_data":"roll"}]]}}
+POST sendMessage {"chat_id":1001,"text":"You rolled 4."}
+POST sendMessage {"chat_id":1001,"text":"Hello there"}
+```
+
 ## Examples
 
 | | |

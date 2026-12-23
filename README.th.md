@@ -43,6 +43,23 @@ qbit install ./telegram         # หรือจากสำเนาของ 
 คุยกับ [@BotFather](https://t.me/BotFather) ใน Telegram ส่ง `/newbot` แล้วเก็บโทเค็นที่ได้
 (`123456789:AA...`) ไว้นอกซอร์สโค้ด เช่นในตัวแปรสภาพแวดล้อม แล้วอ่านด้วย `Sys_Env` อย่างตัวอย่างข้างบน
 
+## Showcase
+
+ผลที่ [`offline`](examples/offline.bas) พิมพ์ออกมา ไม่ต้องมีโทเค็น โหมดบันทึกจะสร้างข้อความเข้าให้ และแสดงสิ่งที่บอตจะส่ง
+
+```text
+> /start
+> /roll
+> Hello there
+
+What the bot sent:
+GET getMe
+POST getUpdates {"timeout":25}
+POST sendMessage {"chat_id":1001,"text":"Hello, Tester!","reply_markup":{"inline_keyboard":[[{"text":"Roll a die","callback_data":"roll"}]]}}
+POST sendMessage {"chat_id":1001,"text":"You rolled 4."}
+POST sendMessage {"chat_id":1001,"text":"Hello there"}
+```
+
 ## ตัวอย่าง
 
 | | |
