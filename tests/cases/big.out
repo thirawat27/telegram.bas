@@ -1,0 +1,37 @@
+no room: 0  HTTP 200, not JSON
+telegram: update 191 cannot be read and is skipped
+after 190 came 192
+stop: 192 
+turns: 91 
+{"timeout":0}
+{"timeout":0,"limit":50}
+{"timeout":0,"limit":25}
+{"timeout":0,"limit":12}
+{"timeout":0,"limit":6}
+{"timeout":0,"limit":3}
+{"timeout":0,"limit":1}
+{"timeout":0}
+{"timeout":0}
+{"timeout":0,"limit":50}
+{"timeout":0,"offset":151}
+{"timeout":0,"offset":151,"limit":50}
+{"timeout":0,"offset":151,"limit":25}
+{"timeout":0,"offset":176}
+{"timeout":0,"offset":176,"limit":50}
+{"timeout":0,"offset":176,"limit":25}
+{"timeout":0,"offset":176,"limit":12}
+{"timeout":0,"offset":188}
+{"timeout":0,"offset":188,"limit":50}
+{"timeout":0,"offset":188,"limit":25}
+{"timeout":0,"offset":188,"limit":12}
+{"timeout":0,"offset":188,"limit":6}
+{"timeout":0,"offset":188,"limit":3}
+{"timeout":0,"offset":191}
+{"timeout":0,"offset":191,"limit":50}
+{"timeout":0,"offset":191,"limit":25}
+{"timeout":0,"offset":191,"limit":12}
+{"timeout":0,"offset":191,"limit":6}
+{"timeout":0,"offset":191,"limit":3}
+{"timeout":0,"offset":191,"limit":1}
+{"timeout":0,"offset":192}
+{"offset":193,"limit":1,"timeout":0}

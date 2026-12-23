@@ -16,6 +16,9 @@ change.
 | `TgStop` | `TgPoll` gives 0 after this turn; Telegram is told which updates were handled |
 | `TgBotName` | the bot's username without `@`, from `getMe` (known after the first `TgPoll` or `TgCheck`) |
 
+Without a token the first `TgPoll` or `TgCheck` prints `telegram: no bot token (TgToken token$)` and
+ends the program with exit code 1, and a send sets `TgError` (not in record mode).
+
 The first `TgPoll` or `TgCheck` calls `getMe`. A token Telegram refuses (401 or 404) ends the
 program with a message and exit code 1; so does a 409 from `getUpdates` (another copy of the bot
 is polling, or a webhook is set: `TgCall("deleteWebhook", "{}")` removes it). Other failures (no
@@ -24,6 +27,12 @@ sleeps for that time; `TgCheck` gives 0 until it is over.
 
 One `getUpdates` answer may hold many updates: they come one per turn, in order. The next
 `getUpdates` gives `offset` = last update + 1, which tells Telegram the earlier ones are done.
+An answer with more than 32,767 JSON values cannot be read at once: it is asked for again with a
+smaller `limit` (50, 25 ... 1), and the next `getUpdates` has no `limit` again. One update that
+cannot be read by itself is skipped with a line on the screen (`telegram: update 123 cannot be read
+and is skipped`). An answer that is not from the Bot API (an error page of a proxy) skips nothing;
+it is waited out like the failures above. The same goes when the program itself holds so many JSON
+values that there is no room (`Json_Free` gives them back).
 
 ## The update of this turn
 
@@ -64,12 +73,21 @@ One `getUpdates` answer may hold many updates: they come one per turn, in order.
 | `TgOk`, `TgError`, `TgStatus` | -1 when the last request worked; Telegram's `description` when not; the HTTP status (-1: no answer) |
 
 A request that gets 429 (Too Many Requests) is sent again after `retry_after`, up to 3 times (an upload is not).
+A file that cannot be read (another program has it locked) is a failed send: `TgOk` is 0, `TgStatus`
+-1 and `TgError` says why. So is `TgAnswer text$` when the turn is no button press or was answered
+already; nothing is sent then. `TgReply` outside the turn of an update has no chat to go to:
+`TgError` is never `""` after it.
 Text is sent as UTF-8; JSON escapes are made for you.
+
+JSON given to `TgCall`, `TgFakeUpdate` and `TgFakeReply` may be written with `'` for `"` when it starts with `{'`
+or `[{'` (spaces may stand between): `TgCall("getChat", "{'chat_id':42}")`. Write `\'` for a `'` inside a value; a `"`
+inside one is escaped for you. Text a user typed does not belong in it as it is: a `'` ends the
+value. All other text goes out byte for byte.
 
 ## Buttons and keyboards
 
 They go with the next message (`TgReply`, `TgSend`, `TgSendPhoto`, `TgSendDocument`, `TgEdit`)
-and are gone after it.
+and are gone after it, also when it was not sent.
 
 | | |
 |---|---|

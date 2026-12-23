@@ -4,6 +4,7 @@
 '   qb run examples/menu.bas
 '$IMPORT:'telegram'
 '$IMPORT:'sys'
+'$IMPORT:'strings'
 $CONSOLE:ONLY
 
 TgToken Sys_Env("TELEGRAM_TOKEN")
@@ -20,10 +21,18 @@ DO WHILE TgPoll
     IF TgCallback("coffee") OR TgCallback("tea") THEN
         TgAnswer "Coming up!"
         TgButton "Cancel", "cancel"
-        TgEdit TgChat, TgMessageId, "One <b>" + TgData + "</b> for " + TgFirstName + "."
+        TgEdit TgChat, TgMessageId, "One <b>" + TgData + "</b> for " + HtmlText(TgFirstName) + "."
     END IF
     IF TgCallback("cancel") THEN
         TgAnswer "Cancelled"
         TgDelete TgChat, TgMessageId
     END IF
 LOOP
+
+' Text from a user inside an HTML message: a name such as "A<B" is no tag.
+FUNCTION HtmlText$ (s AS STRING)
+    DIM r AS STRING
+    r = Str_Replace(s, "&", "&amp;")
+    r = Str_Replace(r, "<", "&lt;")
+    HtmlText$ = Str_Replace(r, ">", "&gt;")
+END FUNCTION

@@ -276,6 +276,7 @@ END FUNCTION
 ' Sends text to the chat of this turn.
 SUB TgReply (text AS STRING)
     TgSend TgChat$, text
+    IF tggCur = 0 AND tggError = "" THEN tggError = "no message to reply to: TgReply works in the turn of an update"
 END SUB
 
 ' Sends text to a chat (its id, or "@channelname"). Buttons or a keyboard
@@ -317,7 +318,14 @@ END SUB
 ' clock. A press that is not answered is answered with "" in the next turn.
 SUB TgAnswer (OPTIONAL text AS STRING = "", OPTIONAL alert AS LONG = 0)
     DIM b AS STRING, r AS STRING
-    IF tggKind <> "callback_query" OR tggAnswered THEN EXIT SUB
+    IF tggAnswered THEN
+        IF text <> "" THEN tgFail "this button press was answered already"
+        EXIT SUB
+    END IF
+    IF tggKind <> "callback_query" THEN
+        IF text <> "" THEN tgFail "this turn is not a button press"
+        EXIT SUB
+    END IF
     tggAnswered = -1
     b = "{" + tgPair("callback_query_id", tgStr(tgGet("callback_query.id")))
     IF text <> "" THEN b = b + "," + tgPair("text", tgStr(text))
@@ -365,7 +373,7 @@ END FUNCTION
 ' Calls any Bot API method with a JSON object and gives the whole answer
 ' (JSON text): TgCall("getChat", "{...}"). TgOk and TgError tell how it went.
 FUNCTION TgCall$ (method AS STRING, json AS STRING)
-    TgCall$ = tgApi(method, json)
+    TgCall$ = tgApi(method, tgJson$(json))
 END FUNCTION
 
 ' -1 when the last request worked.
@@ -462,7 +470,7 @@ END SUB
 SUB TgFakeReply (json AS STRING, OPTIONAL status AS LONG = 0)
     IF tggFakeN >= 128 THEN EXIT SUB
     tggFakeN = tggFakeN + 1
-    tggFake(tggFakeN) = json: tggFakeSt(tggFakeN) = status
+    tggFake(tggFakeN) = tgJson$(json): tggFakeSt(tggFakeN) = status
 END SUB
 
 ' An update the next getUpdates gives in record mode (JSON text of one
@@ -471,7 +479,7 @@ SUB TgFakeUpdate (json AS STRING)
     DIM h AS INTEGER
     IF tggFakeUpN >= 128 THEN EXIT SUB
     tggFakeSeq = tggFakeSeq + 1
-    h = Json_Parse(json)
+    h = Json_Parse(tgJson$(json))
     IF h = 0 THEN EXIT SUB
     IF NOT Json_Has(h, "update_id") THEN Json_SetNum h, "update_id", 1000 + tggFakeSeq
     tggFakeUpN = tggFakeUpN + 1
@@ -523,8 +531,9 @@ END FUNCTION
 ' Asks for updates (getUpdates) and puts them in the queue.
 SUB tgFetch (waitSeconds AS LONG)
     STATIC pause AS DOUBLE
-    DIM b AS STRING, r AS STRING, h AS INTEGER, n AS LONG, i AS LONG
+    DIM b AS STRING, r AS STRING, h AS INTEGER, n AS LONG, i AS LONG, limit AS LONG
     IF NOT tggStarted THEN
+        IF tgNoToken THEN PRINT "telegram: no bot token (TgToken token$)": SYSTEM 1
         r = tgApi("getMe", "")
         IF tggStatus = 401 OR tggStatus = 404 THEN PRINT "telegram: the bot token was refused (" + tggError + ")": SYSTEM 1
         IF NOT tggOk THEN tgBackoff pause: EXIT SUB
@@ -532,16 +541,28 @@ SUB tgFetch (waitSeconds AS LONG)
         h = Json_Parse(r)
         IF h THEN tggUser = Json_Str(h, "result.username"): Json_Free h
     END IF
-    b = "{" + tgPair("timeout", LTRIM$(STR$(waitSeconds)))
-    IF tggOffset > 0 THEN b = b + "," + tgPair("offset", tgNum$(tggOffset))
-    b = b + "}"
-    r = tgApi("getUpdates", b, (waitSeconds + 15) * 1000)
-    IF NOT tggOk THEN
+    DO
+        b = "{" + tgPair("timeout", LTRIM$(STR$(waitSeconds)))
+        IF tggOffset > 0 THEN b = b + "," + tgPair("offset", tgNum$(tggOffset))
+        IF limit THEN b = b + "," + tgPair("limit", LTRIM$(STR$(limit)))
+        b = b + "}"
+        r = tgApi("getUpdates", b, (waitSeconds + 15) * 1000)
+        IF tggOk THEN EXIT DO
         IF tggStatus = 401 OR tggStatus = 404 THEN PRINT "telegram: the bot token was refused (" + tggError + ")": SYSTEM 1
         IF tggStatus = 409 THEN PRINT "telegram: getUpdates was refused (" + tggError + "); another copy of the bot runs, or a webhook is set (TgCall " + CHR$(34) + "deleteWebhook" + CHR$(34) + ", " + CHR$(34) + "{}" + CHR$(34) + ")": SYSTEM 1
-        tgBackoff pause
-        EXIT SUB
-    END IF
+        ' updates that cannot be parsed (Json_Parse has room for 32767 values):
+        ' ask for fewer, down to one, and step past that one
+        IF tggStatus <> 200 OR tgUnread(r, limit) < tggOffset THEN tgBackoff pause: EXIT SUB
+        IF limit = 1 THEN
+            IF NOT tgJsonRoom THEN tgBackoff pause: EXIT SUB
+            tggOffset = tgUnread(r, 1) + 1
+            tggError = "update " + tgNum$(tggOffset - 1) + " cannot be read"
+            PRINT "telegram: " + tggError + " and is skipped"
+            pause = 0
+            EXIT SUB
+        END IF
+        IF limit = 0 THEN limit = 50 ELSE limit = limit \ 2
+    LOOP
     pause = 0
     h = Json_Parse(r)
     IF h = 0 THEN EXIT SUB
@@ -554,6 +575,48 @@ SUB tgFetch (waitSeconds AS LONG)
     NEXT
     Json_Free h
 END SUB
+
+' The update_id of the first update in an answer that Json_Parse did not take;
+' -1 when the text is no whole getUpdates answer (an error page of a proxy) or
+' holds more updates than the limit asked for (0: no limit).
+FUNCTION tgUnread# (answer AS STRING, limit AS LONG)
+    DIM i AS LONG, start AS LONG, depth AS LONG, c AS LONG, rest AS STRING, id AS DOUBLE, n AS LONG
+    tgUnread# = -1
+    IF LEFT$(tgTrim$(LEFT$(answer, 100)), 1) <> "{" OR RIGHT$(tgTrim$(RIGHT$(answer, 100)), 1) <> "}" THEN EXIT FUNCTION
+    id = -1
+    FOR i = 1 TO LEN(answer)
+        c = ASC(answer, i)
+        SELECT CASE c
+            CASE 123, 91: depth = depth + 1
+            CASE 125, 93: depth = depth - 1
+            CASE 44: IF depth = 2 THEN n = n + 1
+            CASE 34
+                start = i
+                DO
+                    i = i + 1
+                    IF i > LEN(answer) THEN EXIT FUNCTION
+                    c = ASC(answer, i)
+                    IF c = 92 THEN i = i + 1
+                LOOP UNTIL c = 34
+                ' {"result":[{"update_id": is three deep
+                IF depth = 3 AND i - start = 10 AND id < 0 THEN
+                    rest = tgTrim$(MID$(answer, i + 1, 40))
+                    IF MID$(answer, start, 11) = tgStr("update_id") AND LEFT$(rest, 1) = ":" THEN id = VAL(MID$(rest, 2))
+                END IF
+        END SELECT
+    NEXT
+    IF limit = 0 OR n < limit THEN tgUnread# = id
+END FUNCTION
+
+' -1 when Json_Parse has room for 16000 values; 0 when the program itself
+' holds so many that an update may not be to blame.
+FUNCTION tgJsonRoom%
+    DIM t AS STRING, i AS LONG, h AS INTEGER
+    t = STRING$(31999, "0")
+    FOR i = 2 TO 31998 STEP 2: ASC(t, i) = 44: NEXT
+    h = Json_Parse("[" + t + "]")
+    IF h THEN Json_Free h: tgJsonRoom% = -1 ELSE tgJsonRoom% = 0
+END FUNCTION
 
 ' How long to wait before asking again after a failure: 1 s, 2 s, 4 s ... up
 ' to 30 s, or what Telegram said (retry_after, or the Retry-After header).
@@ -590,14 +653,21 @@ END SUB
 ' Sends a photo or document: by URL or file_id in JSON, or a file uploaded
 ' as multipart/form-data.
 SUB tgSendFile (method AS STRING, field AS STRING, chatId AS STRING, what AS STRING, caption AS STRING)
-    DIM b AS STRING, bd AS STRING, crlf AS STRING, f AS LONG, bytes AS STRING, fname AS STRING, p AS LONG
+    DIM b AS STRING, bd AS STRING, crlf AS STRING, f AS LONG, bytes AS STRING, fname AS STRING, p AS LONG, failed AS LONG
     IF _FILEEXISTS(what) AND LCASE$(LEFT$(what, 7)) <> "http://" AND LCASE$(LEFT$(what, 8)) <> "https://" THEN
         crlf = CHR$(13) + CHR$(10)
         f = FREEFILE
-        OPEN what FOR BINARY AS #f
-        bytes = SPACE$(LOF(f))
-        GET #f, , bytes
+        TRY
+            OPEN what FOR BINARY ACCESS READ AS #f
+            bytes = SPACE$(LOF(f))
+            GET #f, , bytes
+        CATCH failed
+        END TRY
         CLOSE #f
+        IF failed THEN
+            tgNotSent "cannot read " + what + ": " + _ERRORMESSAGE$(failed)
+            EXIT SUB
+        END IF
         fname = what
         p = _INSTRREV(fname, "/"): IF p THEN fname = MID$(fname, p + 1)
         p = _INSTRREV(fname, "\"): IF p THEN fname = MID$(fname, p + 1)
@@ -674,6 +744,22 @@ SUB tgCallSent (method AS STRING, body AS STRING)
     tgTakeSent
 END SUB
 
+' A message that is not sent, and why; the buttons made for it are gone.
+SUB tgNotSent (why AS STRING)
+    tggRows = "": tggRow = "": tggKbKind = 0: tggSentId = ""
+    tgFail why
+END SUB
+
+' A request that is not made, and why.
+SUB tgFail (why AS STRING)
+    tggOk = 0: tggStatus = -1: tggAnswer = "": tggError = why
+END SUB
+
+' -1 when requests go to the network and there is no token for them.
+FUNCTION tgNoToken%
+    tgNoToken% = (tggToken = "" AND NOT tggRec)
+END FUNCTION
+
 SUB tgTakeSent
     DIM h AS INTEGER
     tggSentId = ""
@@ -708,6 +794,7 @@ END FUNCTION
 ' tggError, tggStatus and tggAnswer.
 SUB tgCallRaw (method AS STRING, body AS STRING, headers AS STRING, timeoutMs AS LONG)
     DIM url AS STRING, verb AS STRING, h AS INTEGER, st AS LONG
+    IF tgNoToken THEN tgFail "no bot token (TgToken token$)": EXIT SUB
     url = tggBase + "/bot" + tggToken + "/" + method
     IF body = "" THEN verb = "GET" ELSE verb = "POST"
     IF tggRec THEN
@@ -864,6 +951,34 @@ END FUNCTION
 ' "name":value
 FUNCTION tgPair$ (pname AS STRING, value AS STRING)
     tgPair$ = tgStr(pname) + ":" + value
+END FUNCTION
+
+' JSON text from the program. Text that starts with {' or [{' is JSON written
+' with ' for " (\' for a ' inside a value); all other text stays as it is.
+FUNCTION tgJson$ (text AS STRING)
+    DIM r AS STRING, head AS STRING, i AS LONG, c AS LONG, q AS LONG
+    FOR i = 1 TO LEN(text)
+        c = ASC(text, i)
+        IF c > 32 THEN head = head + CHR$(c)
+        IF LEN(head) = 3 OR (c > 32 AND c <> 91 AND c <> 123) THEN EXIT FOR
+    NEXT
+    IF head <> "{'" AND head <> "[{'" THEN tgJson$ = text: EXIT FUNCTION
+    FOR i = 1 TO LEN(text)
+        c = ASC(text, i)
+        IF c = 92 AND q <> 0 THEN
+            i = i + 1
+            IF MID$(text, i, 1) <> "'" THEN r = r + "\"
+            r = r + MID$(text, i, 1)
+        ELSEIF q = 0 AND (c = 39 OR c = 34) THEN
+            q = c: r = r + CHR$(34)
+        ELSEIF q <> 0 AND c = q THEN
+            q = 0: r = r + CHR$(34)
+        ELSE
+            IF q = 39 AND c = 34 THEN r = r + "\"
+            r = r + CHR$(c)
+        END IF
+    NEXT
+    tgJson$ = r
 END FUNCTION
 
 ' text as a JSON string, with its quotes.

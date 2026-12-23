@@ -1,0 +1,17 @@
+reply:-1  200  2  id=[502] no message to reply to: TgReply works in the turn of an update
+{"chat_id":2,"text":"next"}
+answer: 0  this turn is not a button press
+no text, nothing lost:-1  []
+message it's "so" \ 
+ [{'a'}] n=-2.5e3
+message it's {'a':'b'} n=
+callback_query go n=
+first:-1 
+second: 0  this button press was answered already
+{"chat_id":42}  400 Bad Request: it's wrong
+as it was: {}
+as it was: {a:'b'}
+as it was: ['a']
+as it was: 'a'
+changed: [ {   'a' : 'b' } ] -> [ {   "a" : "b" } ]
+as it was:  {x 'a':'b'}
