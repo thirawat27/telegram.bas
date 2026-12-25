@@ -1,0 +1,37 @@
+-- first
+outside a turn: 0  steps and values work in the turn of an update
+1 step=[] name=[] < /order
+2 step=[] name=[] < /order
+1 step=[name] name=[] < สม"ชาย\
+x
+-9 step=[] name=[] < same user, other chat
+-- second
+1 step=[size] name=[สม"ชาย\
+x] < large
+   order: large for สม"ชาย\
+x
+   after: []
+2 step=[name] name=[] < Bob
+asked {"timeout":25,"offset":1005}
+qbnex-telegram-state 1
+{"bot":"77","offset":1003,"time": 80 
+["2:2","","size"]
+["2:2","name","Bob"]
+-- other
+telegram: bot.state belongs to another bot; nothing is kept
+1 step=[] name=[] < hi
+-- wrong
+telegram: mine.txt is not a state file; nothing is kept
+ 0 mine.txt is not a state file; nothing is kept
+1 step=[] name=[] < /order
+mine.txt: a letter of mine, longer than the first line
+-- old
+1 step=[] name=[Ann] < /show
+asked {"timeout":25}
+-- old
+1 step=[] name=[Ann] < /show
+asked {"timeout":25,"offset":1002}
+-- many
+[] [ 4] [ 10003]
+[] [five] [ 6]
+[]

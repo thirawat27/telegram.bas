@@ -1,0 +1,14 @@
+  ok    an address that is not https is refused
+  ok    a secret Telegram does not take is refused, and not shown
+  ok    too many connections and a certificate that is not there
+  ok    every field goes along
+  ok    without a secret the last one is used
+  ok    without any secret a random one is made
+  ok    a Bot API server of your own takes http
+  ok    a certificate is uploaded
+  ok    the loop of the webhook takes fake updates and ends
+  ok    a file from memory is uploaded with its name
+  ok    an album of files from memory
+  ok    a file without bytes is not sent
+
+12 tests: 12 passed (31 checks)

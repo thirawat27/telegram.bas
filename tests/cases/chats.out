@@ -1,0 +1,93 @@
+-- asking
+getChat {"chat_id":-5}
+title My 'group' may write true nothing [] 0 
+getChatAdministrators {"chat_id":"@club"}
+ 2 Ann administrator
+ 1234 
+getChatMemberCount {"chat_id":-5}
+ 0 Bad Request
+getChatMemberCount {"chat_id":-5}
+-1 
+getChatMember {"chat_id":-5,"user_id":7}
+ 0  a user is given by the id (TgFrom), not "@name"
+getChatMember {"chat_id":-5,"user_id":7}
+-- members
+banChatMember {"chat_id":-5,"user_id":7}
+banChatMember {"chat_id":-5,"user_id":7,"until_date":+86400,"revoke_messages":true}
+unbanChatMember {"chat_id":-5,"user_id":7,"only_if_banned":true}
+banChatMember {"chat_id":-5,"user_id":7}
+unbanChatMember {"chat_id":-5,"user_id":7,"only_if_banned":true}
+nothing sent: a user is given by the id (TgFrom), not "@ann"
+restrictChatMember {"chat_id":-5,"user_id":7,"permissions":{"can_send_messages":false,"can_send_audios":false,"can_send_documents":false,"can_send_photos":false,"can_send_videos":false,"can_send_video_notes":false,"can_send_voice_notes":false,"can_send_polls":false,"can_send_other_messages":false,"can_add_web_page_previews":false,"can_react_to_messages":false,"can_edit_tag":false,"can_change_info":false,"can_invite_users":false,"can_pin_messages":false,"can_manage_topics":false},"use_independent_chat_permissions":true,"until_date":+60}
+restrictChatMember {"chat_id":-5,"user_id":7,"permissions":{"can_send_messages":true,"can_send_audios":true,"can_send_documents":true,"can_send_photos":true,"can_send_videos":true,"can_send_video_notes":true,"can_send_voice_notes":true,"can_send_polls":true,"can_send_other_messages":true,"can_add_web_page_previews":true,"can_react_to_messages":true,"can_edit_tag":true,"can_change_info":true,"can_invite_users":true,"can_pin_messages":true,"can_manage_topics":true},"use_independent_chat_permissions":true}
+restrictChatMember {"chat_id":-5,"user_id":7,"permissions":{"can_send_messages":true,"can_send_audios":false,"can_send_documents":false,"can_send_photos":true,"can_send_videos":false,"can_send_video_notes":false,"can_send_voice_notes":false,"can_send_polls":false,"can_send_other_messages":false,"can_add_web_page_previews":false,"can_react_to_messages":false,"can_edit_tag":false,"can_change_info":false,"can_invite_users":false,"can_pin_messages":false,"can_manage_topics":false},"use_independent_chat_permissions":true}
+nothing sent: there is no permission fly
+setChatPermissions {"chat_id":-5,"permissions":{"can_send_messages":true,"can_send_audios":false,"can_send_documents":false,"can_send_photos":false,"can_send_videos":false,"can_send_video_notes":false,"can_send_voice_notes":false,"can_send_polls":false,"can_send_other_messages":false,"can_add_web_page_previews":false,"can_react_to_messages":false,"can_edit_tag":false,"can_change_info":false,"can_invite_users":false,"can_pin_messages":false,"can_manage_topics":false},"use_independent_chat_permissions":true}
+promoteChatMember {"chat_id":-5,"user_id":7,"can_manage_chat":false,"can_delete_messages":true,"can_manage_video_chats":false,"can_restrict_members":false,"can_promote_members":false,"can_change_info":false,"can_invite_users":false,"can_post_stories":false,"can_edit_stories":false,"can_delete_stories":false,"can_post_messages":false,"can_edit_messages":false,"can_pin_messages":true,"can_manage_topics":false,"can_manage_direct_messages":false,"can_manage_tags":false,"can_send_welcome_messages":false}
+promoteChatMember {"chat_id":-5,"user_id":7,"can_manage_chat":false,"can_delete_messages":false,"can_manage_video_chats":false,"can_restrict_members":false,"can_promote_members":false,"can_change_info":false,"can_invite_users":false,"can_post_stories":false,"can_edit_stories":false,"can_delete_stories":false,"can_post_messages":false,"can_edit_messages":false,"can_pin_messages":false,"can_manage_topics":false,"can_manage_direct_messages":false,"can_manage_tags":false,"can_send_welcome_messages":false}
+nothing sent: there is no administrator right send_messages
+-- the chat
+pinChatMessage {"chat_id":-5,"message_id":9}
+pinChatMessage {"chat_id":-5,"message_id":9,"disable_notification":true}
+unpinChatMessage {"chat_id":-5}
+unpinChatMessage {"chat_id":-5,"message_id":9}
+unpinAllChatMessages {"chat_id":-5}
+setChatTitle {"chat_id":-5,"title":"กลุ่ม"}
+setChatDescription {"chat_id":-5,"description":""}
+leaveChat {"chat_id":"@club"}
+https://t.me/+test
+createChatInviteLink {"chat_id":-5}
+https://t.me/+test
+createChatInviteLink {"chat_id":-5,"name":"Party","expire_date":+3600,"member_limit":10}
+https://t.me/+test
+createChatInviteLink {"chat_id":-5,"creates_join_request":true}
+none
+nothing sent: a link that asks has no limit of members
+revokeChatInviteLink {"chat_id":-5,"invite_link":"https://t.me/+x"}
+approveChatJoinRequest {"chat_id":-5,"user_id":7}
+nothing sent: this turn is not a join request
+topic 501
+createForumTopic {"chat_id":-5,"name":"News"}
+editForumTopic {"chat_id":-5,"message_thread_id":501,"name":"Old news"}
+closeForumTopic {"chat_id":-5,"message_thread_id":501}
+reopenForumTopic {"chat_id":-5,"message_thread_id":501}
+deleteForumTopic {"chat_id":-5,"message_thread_id":501}
+-- the look of the bot
+setMyCommands {"commands":[{"command":"start","description":"เริ่ม"}],"scope":{"type":"all_group_chats"},"language_code":"th"}
+setMyCommands {"commands":[{"command":"start","description":"Go"}],"scope":{"type":"chat_member","chat_id":-5,"user_id":7}}
+setMyCommands {"commands":[{"command":"start","description":"Go"}],"scope":{"type":"chat","chat_id":"@club"}}
+nothing sent: there is no command scope everywhere
+nothing sent: there is no command scope chat_member:-5
+deleteMyCommands {}
+deleteMyCommands {"scope":{"type":"chat_administrators","chat_id":-5},"language_code":"th"}
+setChatMenuButton {"menu_button":{"type":"commands"}}
+setChatMenuButton {"chat_id":42,"menu_button":{"type":"web_app","text":"Shop","web_app":{"url":"https://example.com/app"}}}
+setMyName {"name":"Bot"}
+setMyDescription {"description":"บอต","language_code":"th"}
+setMyShortDescription {"short_description":""}
+webhook []-1  0
+getWebhookInfo {}
+deleteWebhook {}
+deleteWebhook {"drop_pending_updates":true}
+-- payments
+sendInvoice {"chat_id":42,"title":"Coffee","description":"A cup","payload":"order-7","provider_token":"PROVIDER:TEST","currency":"THB","prices":[{"label":"Coffee","amount":6500},{"label":"Tax","amount":455}]}
+sendInvoice {"chat_id":42,"title":"Star","description":"One","payload":"s1","currency":"XTR","prices":[{"label":"a=b","amount":1}],"reply_markup":{"inline_keyboard":[[{"text":"Pay","pay":true}]]}}
+nothing sent: an invoice in Telegram Stars (XTR) has one price
+nothing sent: a price is "label=amount" with a whole amount, not Coffee=65.00
+nothing sent: an invoice needs prices: "Coffee=6500"
+nothing sent: this turn is not a checkout
+answerPreCheckoutQuery {"pre_checkout_query_id":"pc1","ok":true}
+answerPreCheckoutQuery {"pre_checkout_query_id":"pc2","ok":false,"error_message":"Sold out"}
+approveChatJoinRequest {"chat_id":-5,"user_id":8}
+paid 6955
+nothing sent: 
+-- waiting
+ 0  429  60 
+sendMessage {"chat_id":42,"text":"x"}
+-1  200  0 
+sendMessage {"chat_id":42,"text":"x"}
+sendMessage {"chat_id":42,"text":"x"}
+ 0  moved to -1001234567890
+sendMessage {"chat_id":-5,"text":"x"}
+-1  []
+sendMessage {"chat_id":-5,"text":"x"}

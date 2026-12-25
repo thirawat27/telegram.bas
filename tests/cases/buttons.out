@@ -1,0 +1,14 @@
+{"inline_keyboard":[[{"text":"Shop","web_app":{"url":"https://example.com/app"}},{"text":"Log in","login_url":{"url":"https://example.com/login"}}],[{"text":"Copy","copy_text":{"text":"CODE-7"}},{"text":"Pay","pay":true}]]}
+{"inline_keyboard":[[{"text":"Share","switch_inline_query":"cats"},{"text":"Here","switch_inline_query_current_chat":""},{"text":"Some","switch_inline_query_chosen_chat":{"query":"q","allow_user_chats":true,"allow_group_chats":true}}]]}
+not sent: TgSwitchButton knows users, bots, groups, channels and here, not friends
+{"inline_keyboard":[[{"text":"Delete","callback_data":"del","style":"danger"},{"text":"Keep","callback_data":"keep"},{"text":"Open","url":"https://example.com","style":"success"}]]}
+not sent: a button style is danger, success or primary, not pink
+{"keyboard":[[{"text":"เบอร์โทร","request_contact":true},{"text":"Where I am","request_location":true}],[{"text":"Any poll","request_poll":{}},{"text":"Quiz","request_poll":{"type":"quiz"}},{"text":"App","web_app":{"url":"https://example.com/app"}}],[{"text":"A friend","request_users":{"request_id":1}},{"text":"Friends","request_users":{"request_id":2,"max_quantity":5}},{"text":"A group","request_chat":{"request_id":3,"chat_is_channel":false}},{"text":"A channel","request_chat":{"request_id":4,"chat_is_channel":true}}]],"resize_keyboard":true}
+not sent: TgPollKey knows quiz and regular, not exam
+{"keyboard":[[{"text":"Yes"},{"text":"No"}]],"one_time_keyboard":true,"is_persistent":true,"input_field_placeholder":"Pick one","selective":true}
+{"chat_id":42,"text":"no keys: nothing to show"}
+{"keyboard":[[{"text":"Yes"}]],"resize_keyboard":true}
+{"force_reply":true,"input_field_placeholder":"Your name","selective":true}
+{"force_reply":true}
+{"inline_keyboard":[[{"text":"last kind wins","callback_data":"x"}]]}
+{"remove_keyboard":true}

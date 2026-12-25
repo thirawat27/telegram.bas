@@ -1,0 +1,23 @@
+good:-1  256  same bytes
+missing: 0  404  the file did not come: HTTP 404
+nofile: 0  400  Bad Request: invalid file_id
+nopath: 0  Telegram gives no path for this file
+still: a long text that was here before, longer than the file
+over it:-1  same bytes
+no folder: 0  cannot write no/such/folder/x.bin:
+upload:-1  id 88
+POST /bot123:SECRET/getFile -> 200
+GET /file/bot123:SECRET/documents/a%20b%231.bin -> 200
+POST /bot123:SECRET/getFile -> 200
+GET /file/bot123:SECRET/documents/a%20b%231.bin -> 200
+POST /bot123:SECRET/getFile -> 200
+GET /file/bot123:SECRET/gone.bin -> 404
+POST /bot123:SECRET/getFile -> 400
+POST /bot123:SECRET/getFile -> 200
+POST /bot123:SECRET/getFile -> 200
+GET /file/bot123:SECRET/documents/a%20b%231.bin -> 200
+POST /bot123:SECRET/getFile -> 200
+GET /file/bot123:SECRET/documents/a%20b%231.bin -> 200
+POST /bot123:SECRET/sendVoice -> 200
+server gone: 0 -1  token in it: 0 
+record: 12 -1  {"file_id":"AbC"} GET /file/bot123:SECRET/files/file_1

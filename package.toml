@@ -1,13 +1,19 @@
 [package]
 name = "telegram"
-version = "0.1.1"
+version = "1.0.0"
 description = "Telegram bots as plain BASIC statements: commands, replies, photos, files, inline buttons and keyboards, button presses, edits and deletes, on the Bot API with long polling and a record mode for tests"
 license = "MIT"
 repository = "https://github.com/thirawat27/telegram.bas"
 homepage = "https://github.com/thirawat27/telegram.bas"
 keywords = ["telegram", "bot", "chatbot", "messaging", "api"]
-qbnex = ">=2.6.2"
+qbnex = ">=2.7.0"
 abi = 1
 
 [modules]
 telegram = "bas/telegram.bas"
+telegram_admin = "bas/telegram_admin.bas"
+telegram_inline = "bas/telegram_inline.bas"
+telegram_webhook = "bas/telegram_webhook.bas"
+
+[dependencies]
+webnest = "^1.0.0"

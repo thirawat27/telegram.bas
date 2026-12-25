@@ -1,0 +1,38 @@
+telegram: no webhook secret (TgSetWebhook url$ or TgWebhookSecret secret$): requests are refused
+#1 HTTP/1.1 500 Internal Server Error
+  no secret
+update: message [/start now] args=[now] data=[] from Ann
+telegram: an update cannot be read and is skipped
+update: callback_query [] args=[] data=[go] from Ann
+update: message [สวัสดี] args=[] data=[] from Ann
+#1 HTTP/1.1 200 OK
+  ok
+#2 HTTP/1.1 401 Unauthorized
+  wrong secret
+#3 HTTP/1.1 401 Unauthorized
+  wrong secret
+#4 HTTP/1.1 401 Unauthorized
+  wrong secret
+#5 HTTP/1.1 404 Not Found
+  404 Not Found
+#6 HTTP/1.1 404 Not Found
+  404 Not Found
+#7 HTTP/1.1 200 OK
+  ok
+#8 HTTP/1.1 200 OK
+  skipped
+#9 HTTP/1.1 400 Bad Request
+  no update
+#10 HTTP/1.1 200 OK
+  ok
+#11 HTTP/1.1 200 OK
+  ok
+update: message [/stop] args=[] data=[] from Ann
+#1 HTTP/1.1 200 OK
+  ok
+refused: 3  stopped: 0  0 
+getMe 
+setWebhook {"url":"https://bot.example.com/bot","secret_token":"S_1-x"}
+sendMessage {"chat_id":42,"text":"Welcome!"}
+answerCallbackQuery {"callback_query_id":"cb1"}
+sendMessage {"chat_id":42,"text":"สวัสดี Ann"}

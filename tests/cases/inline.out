@@ -1,0 +1,131 @@
+outside: 0  this turn is not an inline query
+first []
+   -1 
+answerInlineQuery {
+ "inline_query_id": "iq1",
+ "results": [
+  {
+   "type": "article",
+   "id": "1",
+   "title": "Bold",
+   "input_message_content": {
+    "message_text": "<b>x</b>",
+    "parse_mode": "HTML",
+    "link_preview_options": {
+     "is_disabled": true
+    }
+   },
+   "description": "What it is",
+   "thumbnail_url": "https://example.com/t.jpg",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "Go",
+       "callback_data": "go"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "type": "article",
+   "id": "2",
+   "title": "ไทย",
+   "input_message_content": {
+    "message_text": "ข้อความ"
+   }
+  },
+  {
+   "type": "photo",
+   "id": "3",
+   "photo_url": "https://example.com/p.jpg",
+   "thumbnail_url": "https://example.com/p.jpg",
+   "title": "Title",
+   "caption": "cap"
+  },
+  {
+   "type": "photo",
+   "id": "4",
+   "photo_file_id": "file-id",
+   "caption": "above",
+   "show_caption_above_media": true
+  },
+  {
+   "type": "gif",
+   "id": "5",
+   "gif_url": "https://example.com/g.gif",
+   "thumbnail_url": "https://example.com/t.jpg"
+  },
+  {
+   "type": "gif",
+   "id": "6",
+   "gif_file_id": "gif-id"
+  },
+  {
+   "type": "document",
+   "id": "7",
+   "title": "Zip",
+   "document_url": "https://example.com/a.ZIP",
+   "mime_type": "application/zip"
+  },
+  {
+   "type": "document",
+   "id": "8",
+   "title": "Pdf",
+   "document_url": "https://example.com/a.pdf",
+   "mime_type": "application/pdf",
+   "description": "desc",
+   "caption": "cap"
+  },
+  {
+   "type": "document",
+   "id": "9",
+   "title": "Doc",
+   "document_file_id": "doc-id"
+  },
+  {
+   "type": "location",
+   "id": "10",
+   "title": "Here",
+   "latitude": 13.75,
+   "longitude": 100.5
+  }
+ ],
+ "cache_time": 0,
+ "is_personal": true,
+ "next_offset": "50",
+ "button": {
+  "text": "Settings",
+  "start_parameter": "set"
+ }
+}
+empty []
+   -1 
+answerInlineQuery {
+ "inline_query_id": "iq2",
+ "results": [],
+ "cache_time": 300
+}
+long id []
+    0 the id of an inline result has 1 to 64 bytes
+place []
+    0 a latitude is -90 to 90 and a longitude -180 to 180
+many []
+    0 an inline query takes 50 results
+after []
+   -1 
+answerInlineQuery {
+ "inline_query_id": "iq6",
+ "results": [
+  {
+   "type": "article",
+   "id": "1",
+   "title": "t",
+   "input_message_content": {
+    "message_text": "t"
+   }
+  }
+ ],
+ "cache_time": 300
+}

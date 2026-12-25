@@ -1,0 +1,79 @@
+-- kinds
+sendAudio {"chat_id":42,"audio":"https://example.com/a.mp3","caption":"เพลง"}
+sendAudio {"chat_id":42,"audio":"AwFile","performer":"Ann \"A\"","duration":215}
+sendVoice --qbnex-telegram-3-boundary|Content-Disposition: form-data; name="chat_id"||42|--qbnex-telegram-3-boundary|Content-Disposition: form-data; name="caption"||voice|--qbnex-telegram-3-boundary|Content-Disposition: form-data; name="voice"; filename="a.bin"|Content-Type: application/octet-stream||AAA|--qbnex-telegram-3-boundary--|
+sendVoice --qbnex-telegram-29-boundaryx|Content-Disposition: form-data; name="chat_id"||42|--qbnex-telegram-29-boundaryx|Content-Disposition: form-data; name="voice"; filename="b.bin"|Content-Type: application/octet-stream||BB qbnex-telegram-29-boundary|--qbnex-telegram-29-boundaryx--|
+sendVideo {"chat_id":42,"video":"vid1","caption":"<b>v</b>","parse_mode":"HTML","has_spoiler":true,"show_caption_above_media":true}
+sendAnimation {"chat_id":42,"animation":"gif1","parse_mode":"HTML"}
+sendVideoNote {"chat_id":42,"video_note":"note1"}
+sendSticker {"chat_id":"@chan","sticker":"stick1"}
+sendLocation {"chat_id":42,"latitude":13.7563309,"longitude":-100.5}
+sendLocation {"chat_id":42,"latitude":0,"longitude":0.00001,"live_period":3600}
+editMessageLiveLocation {"chat_id":42,"message_id":7,"latitude":90,"longitude":180}
+stopMessageLiveLocation {"chat_id":42,"message_id":7}
+sendVenue {"chat_id":42,"latitude":13.75,"longitude":100.5,"title":"วัดพระแก้ว","address":"Na Phra Lan Rd"}
+sendContact {"chat_id":42,"phone_number":"+66800000000","first_name":"Somchai"}
+sendContact {"chat_id":42,"phone_number":"+66800000000","first_name":"Somchai","last_name":"Jai"}
+sendPoll {"chat_id":42,"question":"Lunch?","options":[{"text":"Rice"},{"text":"Noodles"},{"text":"Salad"}],"is_anonymous":false,"allows_multiple_answers":true}
+poll id poll14 0 
+sendPoll {"chat_id":42,"question":"1+1?","options":[{"text":"1"},{"text":"2"},{"text":"3"}],"type":"quiz","correct_option_ids":[1],"explanation":"Count."}
+stopPoll {"chat_id":42,"message_id":9}
+sendDice {"chat_id":42}
+sendDice {"chat_id":42,"emoji":"🎯"}
+dice 4 id 517 chat 42
+-- what goes with a message
+sendMessage {"chat_id":42,"text":"all of it","message_thread_id":77,"disable_notification":true,"protect_content":true,"reply_parameters":{"message_id":5,"allow_sending_without_reply":true,"quote":"part of it"},"link_preview_options":{"url":"https://example.com","prefer_large_media":true,"show_above_text":true}}
+sendMessage {"chat_id":42,"text":"nothing of it"}
+sendMessage {"chat_id":42,"text":"https://example.com","reply_parameters":{"message_id":5,"chat_id":"@other"},"link_preview_options":{"is_disabled":true}}
+sendMessage {"chat_id":42,"text":"plain again"}
+sendMessage {"chat_id":42,"text":"a field of the same name wins"}
+editMessageText {"chat_id":42,"message_id":5,"text":"an edit takes no topic"}
+sendChatAction {"chat_id":42,"action":"typing","message_thread_id":77}
+sendMessage {"chat_id":42,"text":"silent: made before the action","disable_notification":true}
+-- albums
+sendMediaGroup {"chat_id":42,"media":[{"type":"photo","media":"p1","caption":"One"},{"type":"video","media":"https://example.com/v.mp4"}],"disable_notification":true}
+ids 525,526 first 525 list 2 
+sendMediaGroup --qbnex-telegram-32-boundary|Content-Disposition: form-data; name="chat_id"||-100200|--qbnex-telegram-32-boundary|Content-Disposition: form-data; name="media"||[{"type":"document","media":"attach://file1","caption":"A"},{"type":"document","media":"doc9"},{"type":"document","media":"attach://file3"}]|--qbnex-telegram-32-boundary|Content-Disposition: form-data; name="reply_parameters"||{"message_id":5,"allow_sending_without_reply":true}|--qbnex-telegram-32-boundary|Content-Disposition: form-data; name="file1"; filename="a.bin"|Content-Type: application/octet-stream||AAA|--qbnex-telegram-32-boundary|Content-Disposition: form-data; name="file3"; filename="b.bin"|Content-Type: application/octet-stream||BB qbnex-telegram-29-boundary|--qbnex-telegram-32-boundary--|
+ids 527,528,529
+not sent: 0 -1  an album needs 2 to 10 files (TgAlbum) []
+not sent: 0 -1  an album takes photo, video, document or audio, not sticker []
+not sent: 0 -1  an album has room for 10 []
+not sent: 0 -1  an album needs 2 to 10 files (TgAlbum) []
+-- edits
+editMessageCaption {"chat_id":42,"message_id":5,"caption":"new","reply_markup":{"inline_keyboard":[[{"text":"Go","callback_data":"go"}]]}}
+editMessageCaption {"chat_id":42,"message_id":5,"caption":""}
+editMessageMedia {"chat_id":42,"message_id":5,"media":{"type":"photo","media":"p2","caption":"*c*","parse_mode":"MarkdownV2"}}
+editMessageMedia --qbnex-telegram-3-boundary|Content-Disposition: form-data; name="chat_id"||42|--qbnex-telegram-3-boundary|Content-Disposition: form-data; name="message_id"||5|--qbnex-telegram-3-boundary|Content-Disposition: form-data; name="media"||{"type":"document","media":"attach://file1"}|--qbnex-telegram-3-boundary|Content-Disposition: form-data; name="file1"; filename="a.bin"|Content-Type: application/octet-stream||AAA|--qbnex-telegram-3-boundary--|
+editMessageReplyMarkup {"chat_id":42,"message_id":5,"reply_markup":{"inline_keyboard":[[{"text":"Go","callback_data":"go"}]]}}
+editMessageReplyMarkup {"chat_id":42,"message_id":5}
+editMessageText {"inline_message_id":"inline7","text":"in a chat of others"}
+ok-1  id []
+not sent: 0 -1  a message cannot be changed to sticker []
+-- forwards, copies, deletes
+forwardMessage {"chat_id":42,"from_chat_id":"@from","message_id":5,"disable_notification":true}
+forwardMessages {"chat_id":42,"from_chat_id":-100,"message_ids":[5,7,9]}
+ids 531,532,533
+copyMessage {"chat_id":42,"from_chat_id":-100,"message_id":5}
+copyMessage {"chat_id":42,"from_chat_id":-100,"message_id":5,"caption":"caption","reply_parameters":{"message_id":1,"allow_sending_without_reply":true},"reply_markup":{"inline_keyboard":[[{"text":"Go","callback_data":"go"}]]}}
+copyMessages {"chat_id":42,"from_chat_id":-100,"message_ids":[5,6]}
+not sent: 0 -1  a new caption is for one message []
+deleteMessages {"chat_id":42,"message_ids":[6,8]}
+deleteMessage {"chat_id":42,"message_id":8}
+deleteMessage {"chat_id":42,"message_id":0}
+not sent: 0 -1  100 messages at once are the most []
+not sent: 0 -1  100 messages at once are the most []
+-- reactions
+setMessageReaction {"chat_id":42,"message_id":5,"reaction":[{"type":"emoji","emoji":"👍"}]}
+setMessageReaction {"chat_id":42,"message_id":5,"reaction":[],"is_big":true}
+-- wrong
+not sent: 0 -1  a latitude is -90 to 90 and a longitude -180 to 180 []
+not sent: 0 -1  a poll needs options: "Yes|No" []
+not sent: 0 -1  a quiz needs the number of its right option, 1 to 2 []
+not sent: 0 -1  TgWithJson duration: this is not JSON: 12, []
+not sent: 0 -1  there is no field Bad field []
+not sent: 0 -1  TgWith needs the name of a field []
+not sent: 0 -1  a message takes 16 fields of TgWith []
+not sent: 0 -1  TgThread needs a topic id, not abc []
+not sent: 0 -1  TgReplyTo needs a message id, not abc []
+not sent: 0 -1  the size of a preview is small or large, not huge []
+sendMessage {"chat_id":42,"text":"clean"}

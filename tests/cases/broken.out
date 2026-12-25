@@ -1,0 +1,14 @@
+1 u1 step=[] n=[]
+2 u2 step=[after u1] n=[]
+3 u3 step=[after u2] n=[]
+telegram: update 4 cannot be read and is skipped
+5 u5 step=[after u3] n=[]
+6 u6 step=[after u5] n=[five]
+7 u7 step=[after u6] n=[five]
+mine: {"a":[1,2,3]}
+in the file: 13 
+8 u8 step=[after u7] n=[five]
+9 /stop step=[] n=[eight]
+at the end: 4 
+["7:","n","eight"]
+["7:","","after /stop"]

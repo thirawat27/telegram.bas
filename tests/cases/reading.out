@@ -1,0 +1,67 @@
+#1 message content=text chat=[-100200] event chat=[-100200] Test group from=7 Tester   date 0 
+   thread 33
+   args why
+#2 message content=photo chat=[42] event chat=[42]  from=42 Tester   date 0 
+   file ph1
+#3 message content=voice chat=[42] event chat=[42]  from=42 Tester   date 0 
+   file vo1
+#4 message content=sticker chat=[42] event chat=[42]  from=42 Tester   date 0 
+   file st1
+#5 message content=location chat=[42] event chat=[42]  from=42 Tester   date 0 
+   at 13.75 -100.5 
+#6 callback_query content= chat=[42] event chat=[42]  from=42 Tester   date 0 
+   buy [7:8] 0 
+#7 inline_query content= chat=[] event chat=[]  from=42 Tester   date 0 
+   query cats
+#8 message content=animation chat=[-5] event chat=[-5] G from=7 Ann Lee th date 1700000000 
+   file an
+   name a.gif
+   size 5000000000 
+   thread 4
+   reply to 3
+   its text old
+   its sender 9
+   quote ol
+#9 message content=photo chat=[7] event chat=[7]  from=7    date 0 
+   file b
+   size 99 
+#10 message content=contact chat=[7] event chat=[7]  from=7    date 0 
+   phone +668
+#11 message content=venue chat=[7] event chat=[7]  from=7    date 0 
+   at 1.5  2 
+#12 message content=new_chat_members chat=[-5] event chat=[-5]  from=7    date 0 
+   new Bo 11 
+   new Cy 12 cy
+#13 message content=other chat=[7] event chat=[7]  from=7    date 0 
+#14 my_chat_member content= chat=[] event chat=[-6] Club from=7 Ann   date 5 
+   member 1
+   was left
+   now member
+#15 message_reaction content= chat=[] event chat=[-6]  from=7 Ann   date 5 
+   reaction ❤
+   reaction on 44
+#16 message_reaction content= chat=[] event chat=[-6]  from=7    date 5 
+   reaction on 44
+#17 poll_answer content= chat=[] event chat=[]  from=7 Ann   date 0 
+   poll p1
+   votes 1,3
+#18 poll_answer content= chat=[] event chat=[]  from=7    date 0 
+   poll p1
+#19 poll content= chat=[] event chat=[]  from=    date 0 
+   poll p2
+#20 chosen_inline_result content= chat=[] event chat=[]  from=7    date 0 
+   query cats
+   chosen r1
+   inline message im1
+#21 callback_query content= chat=[] event chat=[]  from=7    date 0 
+   inline message im2
+   {"inline_message_id":"im2","text":"changed"}
+#22 message content=text chat=[7] event chat=[7]  from=7    date 0 
+   entity url [https://qb.dev] https://qb.dev
+   entity hashtag [#ไทย] 
+   entity text_link [นี่] https://a.b/
+   entity bold [] 
+#23 message content=photo chat=[7] event chat=[7]  from=7    date 0 
+   entity mention [@bob] 
+{"timeout":25,"allowed_updates":["message","callback_query","message_reaction"]}
+outside a turn: [] 0  0  0  0 
