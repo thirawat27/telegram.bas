@@ -163,7 +163,7 @@ END FUNCTION
 ' The web request to the webhook: checks the secret, answers, and puts the
 ' update in the queue. Telegram sends an update again after any answer but 2xx.
 SUB tgTakeWebhook
-    DIM body AS STRING, id AS STRING, h AS INTEGER, i AS LONG
+    DIM body AS STRING, id AS STRING, h AS LONG, i AS LONG
     IF tggHkSecret = "" THEN
         IF NOT tggHkTold THEN PRINT "telegram: no webhook secret (TgSetWebhook url$ or TgWebhookSecret secret$): requests are refused": tggHkTold = -1
         ReplyStatus 500, "no secret"

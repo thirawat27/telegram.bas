@@ -49,15 +49,15 @@ DIM SHARED tggPauseFrom AS DOUBLE, tggPause AS DOUBLE ' after a failure: when, a
 
 ' the updates of the last getUpdates answer: tggQAt of tggQN are done, and
 ' tggAhead is the next one when it is parsed already
-DIM SHARED tggQN AS LONG, tggQAt AS LONG, tggQ(1 TO 128) AS STRING, tggAhead AS INTEGER
+DIM SHARED tggQN AS LONG, tggQAt AS LONG, tggQ(1 TO 128) AS STRING, tggAhead AS LONG
 
 ' the update of this turn, and what many bots ask for again and again in it
-DIM SHARED tggUpd AS STRING, tggCur AS INTEGER, tggKind AS STRING, tggMsg AS STRING
+DIM SHARED tggUpd AS STRING, tggCur AS LONG, tggKind AS STRING, tggMsg AS STRING
 DIM SHARED tggAnswered AS LONG, tggCommand AS STRING, tggData AS STRING, tggWho AS STRING
 
 ' the last answer of the API
 DIM SHARED tggOk AS LONG, tggError AS STRING, tggStatus AS LONG, tggAnswer AS STRING, tggSentId AS STRING
-DIM SHARED tggAnsJson AS INTEGER, tggAnsNo AS LONG ' that answer parsed (tgAnswerJson), and its number
+DIM SHARED tggAnsJson AS LONG, tggAnsNo AS LONG ' that answer parsed (tgAnswerJson), and its number
 
 ' what the next message carries: parse mode, buttons, keyboard
 DIM SHARED tggParse AS STRING, tggRows AS STRING, tggRow AS STRING, tggKbKind AS LONG
@@ -1138,7 +1138,7 @@ SUB TgWith (field AS STRING, value AS STRING)
 END SUB
 
 SUB TgWithJson (field AS STRING, json AS STRING)
-    DIM h AS INTEGER, v AS STRING
+    DIM h AS LONG, v AS STRING
     v = tgJson$(json)
     h = Json_Parse(v)
     IF h = 0 THEN tgWrong "TgWithJson " + field + ": this is not JSON: " + json: EXIT SUB
@@ -1480,7 +1480,7 @@ END SUB
 ' An update the next getUpdates gives in record mode (JSON text of one
 ' Update object; update_id is added when it has none).
 SUB TgFakeUpdate (json AS STRING)
-    DIM h AS INTEGER
+    DIM h AS LONG
     IF tggFakeUpN >= 128 THEN EXIT SUB
     tggFakeSeq = tggFakeSeq + 1
     h = Json_Parse(tgJson$(json))
@@ -1550,7 +1550,7 @@ FUNCTION TgRecordedName$ (n AS LONG)
 END FUNCTION
 
 FUNCTION TgRecordedField$ (n AS LONG, path AS STRING)
-    DIM h AS INTEGER
+    DIM h AS LONG
     IF LEFT$(TgRecordedBody$(n), 1) <> "{" THEN EXIT FUNCTION
     h = Json_Parse(TgRecordedBody$(n))
     IF h = 0 THEN EXIT FUNCTION
@@ -1619,7 +1619,7 @@ END SUB
 ' Before the first update: getMe tells whether the token is right and what the
 ' bot is called. 0 when Telegram did not answer; pause is the wait after that.
 FUNCTION tgStart% (pause AS DOUBLE)
-    DIM r AS STRING, h AS INTEGER
+    DIM r AS STRING, h AS LONG
     tgStart% = -1
     IF tggStarted THEN EXIT FUNCTION
     IF tgNoToken THEN PRINT "telegram: no bot token (TgToken token$)": SYSTEM 1
@@ -1635,7 +1635,7 @@ END FUNCTION
 ' Asks for updates (getUpdates) and puts them in the queue.
 SUB tgFetch (waitSeconds AS LONG)
     STATIC pause AS DOUBLE
-    DIM b AS STRING, h AS INTEGER, n AS LONG, i AS LONG, limit AS LONG, first AS DOUBLE
+    DIM b AS STRING, h AS LONG, n AS LONG, i AS LONG, limit AS LONG, first AS DOUBLE
     IF NOT tgStart(pause) THEN EXIT SUB
     DO
         b = "{" + wnJsonPair$("timeout", LTRIM$(STR$(waitSeconds)))
@@ -1651,7 +1651,7 @@ SUB tgFetch (waitSeconds AS LONG)
         IF tggOk THEN EXIT DO
         IF tggStatus = 401 OR tggStatus = 404 THEN PRINT "telegram: the bot token was refused (" + tggError + ")": SYSTEM 1
         IF tggStatus = 409 THEN PRINT "telegram: getUpdates was refused (" + tggError + "); another copy of the bot runs, or a webhook is set (TgCall " + CHR$(34) + "deleteWebhook" + CHR$(34) + ", " + CHR$(34) + "{}" + CHR$(34) + ")": SYSTEM 1
-        ' updates that cannot be parsed (Json_Parse has room for 32767 values):
+        ' updates that cannot be parsed (Json_Parse has no room for that many values):
         ' ask for fewer, down to one, and step past that one
         IF tggStatus <> 200 OR first < tggOffset THEN tgBackoff pause: EXIT SUB
         IF limit = 1 THEN
@@ -1722,7 +1722,7 @@ END FUNCTION
 ' -1 when Json_Parse has room for 16000 values; 0 when the program itself
 ' holds so many that an update may not be to blame.
 FUNCTION tgJsonRoom%
-    DIM t AS STRING, i AS LONG, h AS INTEGER
+    DIM t AS STRING, i AS LONG, h AS LONG
     t = STRING$(31999, "0")
     FOR i = 2 TO 31998 STEP 2: ASC(t, i) = 44: NEXT
     h = Json_Parse("[" + t + "]")
@@ -2268,7 +2268,7 @@ END FUNCTION
 ' and value, and then what has changed since: lines of the same kinds (the value
 ' "" is one that was forgotten), where the last one counts.
 SUB tgKeepRead
-    DIM t AS STRING, h AS INTEGER, p AS LONG, q AS LONG, failed AS LONG, from AS STRING, since AS DOUBLE, fresh AS LONG
+    DIM t AS STRING, h AS LONG, p AS LONG, q AS LONG, failed AS LONG, from AS STRING, since AS DOUBLE, fresh AS LONG
     tggKeepRead = -1
     from = tggKeepFile
     IF NOT _FILEEXISTS(from) THEN from = from + ".tmp" ' the program ended between two steps of tgKeepWrite
@@ -2555,7 +2555,7 @@ END SUB
 
 ' What record mode answers to the statements of the module ("": as for TgCall).
 FUNCTION tgFakeRich$ (method AS STRING, body AS STRING)
-    DIM h AS INTEGER, chat AS STRING, id AS STRING, i AS LONG, n AS LONG, r AS STRING, more AS STRING
+    DIM h AS LONG, chat AS STRING, id AS STRING, i AS LONG, n AS LONG, r AS STRING, more AS STRING
     chat = "0"
     h = Json_Parse(body)
     IF h THEN
@@ -2671,7 +2671,7 @@ END FUNCTION
 
 ' The ids of the messages the last request made.
 SUB tgTakeSent
-    DIM h AS INTEGER, i AS LONG
+    DIM h AS LONG, i AS LONG
     tggSentId = "": tggSentIds = ""
     IF NOT tggOk THEN EXIT SUB
     h = tgAnswerJson
@@ -2690,10 +2690,10 @@ END SUB
 ' The last answer as JSON (0 when it is none). It is parsed once and kept until
 ' the next request; its member "tgNumber" tells that it is still there, for the
 ' program may call Json_FreeAll.
-FUNCTION tgAnswerJson%
-    DIM h AS INTEGER
+FUNCTION tgAnswerJson&
+    DIM h AS LONG
     IF tggAnsJson THEN
-        IF Json_Num(tggAnsJson, "tgNumber") = tggAnsNo THEN tgAnswerJson% = tggAnsJson: EXIT FUNCTION
+        IF Json_Num(tggAnsJson, "tgNumber") = tggAnsNo THEN tgAnswerJson& = tggAnsJson: EXIT FUNCTION
         tggAnsJson = 0
     END IF
     h = Json_Parse(tggAnswer)
@@ -2701,7 +2701,7 @@ FUNCTION tgAnswerJson%
     tggAnsNo = tggAnsNo + 1
     Json_SetNum h, "tgNumber", tggAnsNo
     IF NOT Json_Has(h, "tgNumber") THEN Json_Free h: EXIT FUNCTION ' no room
-    tggAnsJson = h: tgAnswerJson% = h
+    tggAnsJson = h: tgAnswerJson& = h
 END FUNCTION
 
 SUB tgDropAnswer
@@ -2765,7 +2765,7 @@ END SUB
 
 ' Sets tggOk, tggError, tggRetry and tggMoved from the answer.
 SUB tgReadAnswer
-    DIM h AS INTEGER
+    DIM h AS LONG
     IF tggStatus = -1 THEN EXIT SUB
     h = tgAnswerJson
     IF h = 0 THEN tggError = "HTTP" + STR$(tggStatus) + ", not JSON": EXIT SUB
@@ -2786,7 +2786,7 @@ END SUB
 
 ' The answer to a request in record mode; st gets its status.
 FUNCTION tgFakeAnswer$ (method AS STRING, body AS STRING, st AS LONG)
-    DIM i AS LONG, a AS STRING, h AS INTEGER, chat AS STRING
+    DIM i AS LONG, a AS STRING, h AS LONG, chat AS STRING
     IF tggFakeN > 0 THEN
         a = tggFake(1): st = tggFakeSt(1)
         FOR i = 1 TO tggFakeN - 1: tggFake(i) = tggFake(i + 1): tggFakeSt(i) = tggFakeSt(i + 1): NEXT

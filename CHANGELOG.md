@@ -32,6 +32,7 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- JSON handles are `LONG`, for the versions of QBNex after 2.7.0, which have room for 16,777,215 values: with more than 32,767 of them an `INTEGER` named the wrong one.
 - After `Json_FreeAll` in the loop, the next turn could free a JSON value of the program.
 - An answer to `getUpdates` that broke off in the middle could, when it came again and again, make the bot skip an update.
 
