@@ -331,6 +331,7 @@ webnest (the web server) and these. Bots that use `TgPoll` do not need it and st
 
 ```basic
 '$IMPORT:'telegram_webhook'
+'$IMPORT:'sys'
 TgToken Sys_Env("TELEGRAM_TOKEN")
 TgWebhookStart 8080
 TgSetWebhook "https://bot.example.com/telegram"

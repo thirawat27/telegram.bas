@@ -199,6 +199,7 @@ TgSendPhoto TgChat, TgMakeFile("qr.png", QrPng("https://example.com"))   ' codem
 
 ```basic
 '$IMPORT:'telegram_webhook'
+'$IMPORT:'sys'
 TgToken Sys_Env("TELEGRAM_TOKEN")
 TgWebhookStart 8080
 TgSetWebhook "https://bot.example.com/telegram"

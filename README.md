@@ -201,6 +201,7 @@ sends PromptPay codes with siamtext and codemark.
 
 ```basic
 '$IMPORT:'telegram_webhook'
+'$IMPORT:'sys'
 TgToken Sys_Env("TELEGRAM_TOKEN")
 TgWebhookStart 8080
 TgSetWebhook "https://bot.example.com/telegram"
